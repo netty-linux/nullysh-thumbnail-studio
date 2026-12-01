@@ -1,3 +1,4 @@
+import { titleFont, drawTemplateBackground, GRAY_SELLER_IMAGE } from '../src/utils/templateStyles.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -487,10 +488,11 @@ function layoutTitleLines(
   centerX: number,
   centerY: number,
   curvature: number,
-  maxWidth: number
+  maxWidth: number,
+  fontStyle: ThumbnailConfig['titleFont'] = 'rounded'
 ) {
   let effectiveFontSize = fontSize;
-  ctx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+  ctx.font = titleFont(effectiveFontSize, fontStyle);
 
   let widestLine = 0;
   for (const line of lines) {
@@ -500,7 +502,7 @@ function layoutTitleLines(
 
   if (widestLine > maxWidth && widestLine > 0) {
     effectiveFontSize = Math.max(36, Math.floor(effectiveFontSize * (maxWidth / widestLine)));
-    ctx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+    ctx.font = titleFont(effectiveFontSize, fontStyle);
   }
 
   const lineHeight = effectiveFontSize * 1.06;
@@ -602,7 +604,8 @@ function drawChromeTitle(
     centerX,
     centerY,
     config.titleCurvature,
-    maxWidth
+    maxWidth,
+    config.titleFont
   );
 
   const pad = effectiveFontSize * 0.55;
@@ -619,7 +622,7 @@ function drawChromeTitle(
 
   cCtx.scale(renderScale, renderScale);
   cCtx.translate(-boxX, -boxY);
-  cCtx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+  cCtx.font = titleFont(effectiveFontSize, config.titleFont);
   cCtx.textAlign = 'center';
   cCtx.textBaseline = 'middle';
   cCtx.lineJoin = 'round';
@@ -1042,7 +1045,7 @@ function drawCornerBadge(ctx: NodeCtx, w: number, config: ThumbnailConfig) {
 
   const margin = Math.round(w * 0.036);
   const placeRight =
-    Boolean(config.mockupDataUrl) &&
+    Boolean(config.mockupDataUrl || config.character === 'gray-seller') &&
     config.mockupPosition === 'left' &&
     !(config.stickerShow && config.stickerPosition === 'top-right');
   const bx = placeRight ? w - margin - badgeW : margin;
@@ -2049,6 +2052,9 @@ function drawMockupImage(
   ctx.save();
   ctx.translate(anchorX, anchorY);
   ctx.rotate((config.mockupRotation * Math.PI) / 180);
+  if (config.character === 'gray-seller') {
+    ctx.beginPath(); ctx.ellipse(0, 0, drawW / 2, drawH / 2, 0, 0, Math.PI * 2); ctx.clip();
+  }
 
   if (edgeBloom > 0.05) {
     ctx.save();
@@ -2161,7 +2167,7 @@ export async function renderThumbnailNode(
   const preset = BACKGROUND_PRESETS[config.background];
   const [bgImg, mockupImg, extraImg] = await Promise.all([
     loadBackgroundImage(config.background),
-    loadExternalOrDataImage(config.mockupDataUrl),
+    config.character === 'gray-seller' ? loadImage(path.resolve(ROOT_DIR, 'public/assets/gray-seller.png')) : loadExternalOrDataImage(config.mockupDataUrl),
     loadExternalOrDataImage(config.extraImageDataUrl),
   ]);
 
@@ -2169,9 +2175,11 @@ export async function renderThumbnailNode(
   ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
   drawSkyBackground(ctx, logicalW, logicalH, config, bgImg);
+  drawTemplateBackground(ctx as unknown as CanvasRenderingContext2D, logicalW, logicalH, config);
 
   const hasMockup = Boolean(mockupImg);
   const isCenterMockup = hasMockup && config.mockupPosition === 'center';
+  const isPoster = config.composition === 'poster' || config.composition === 'headline';
 
   let textCenterX = logicalW * 0.5;
   let textMaxWidth = logicalW * 0.84;
@@ -2189,14 +2197,14 @@ export async function renderThumbnailNode(
     mockupAnchor = { x: logicalW * 0.5, y: logicalH * 0.54 + config.mockupOffsetY };
   }
 
-  const titleCenterY = isCenterMockup
+  const titleCenterY = isPoster ? logicalH * (config.composition === 'headline' ? .13 : .17) : isCenterMockup
     ? logicalH * 0.24
     : config.showSubtitle || config.showTags
     ? logicalH * 0.38
     : logicalH * 0.5;
 
-  const subtitleCenterY = isCenterMockup ? logicalH * 0.72 : logicalH * 0.64;
-  const tagsCenterY = isCenterMockup ? logicalH * 0.87 : logicalH * 0.825;
+  const subtitleCenterY = isPoster ? logicalH * .88 : isCenterMockup ? logicalH * .78 : logicalH * .64;
+  const tagsCenterY = isPoster ? logicalH * .95 : isCenterMockup ? logicalH * .9 : logicalH * .825;
 
   const burstFocalX = hasMockup && !isCenterMockup ? mockupAnchor.x : textCenterX;
   const burstFocalY = hasMockup && !isCenterMockup ? mockupAnchor.y : titleCenterY;
@@ -2253,7 +2261,8 @@ export async function renderThumbnailNode(
   }
 
   if (config.showSubtitle && config.subtitle.trim()) {
-    drawTornPaperSubtitle(
+    if (config.subtitleStyle === 'neon') drawHookRibbon(ctx, textCenterX, subtitleCenterY, config.subtitle, 'purple', Math.min(logicalW * .82, textMaxWidth + 32));
+    else drawTornPaperSubtitle(
       ctx,
       textCenterX,
       subtitleCenterY,

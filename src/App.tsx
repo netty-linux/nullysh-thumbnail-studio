@@ -90,6 +90,7 @@ export default function App() {
       ...DEFAULT_CONFIG,
       aspectRatio: prev.aspectRatio,
       mockupDataUrl: prev.mockupDataUrl,
+      mockupOriginalDataUrl: preset.config.character === 'gray-seller' ? null : prev.mockupOriginalDataUrl,
       mockupPosition: prev.mockupPosition,
       mockupScale: prev.mockupScale,
       mockupRotation: prev.mockupRotation,
@@ -111,7 +112,7 @@ export default function App() {
 
   const handleSaveCustomPreset = useCallback(
     (name: string) => {
-      const { mockupDataUrl: _m, extraImageDataUrl: _e, ...restConfig } = config;
+      const { mockupDataUrl: _m, extraImageDataUrl: _e, mockupOriginalDataUrl: _o, ...restConfig } = config;
       const newPreset: CustomPreset = {
         id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         label: name,
@@ -135,6 +136,7 @@ export default function App() {
       ...preset.config,
       tags: [...(preset.config.tags || DEFAULT_CONFIG.tags)],
       mockupDataUrl: prev.mockupDataUrl,
+      mockupOriginalDataUrl: preset.config.character === 'gray-seller' ? null : prev.mockupOriginalDataUrl,
       extraImageDataUrl: prev.extraImageDataUrl,
     }));
     setActivePresetId(preset.id);

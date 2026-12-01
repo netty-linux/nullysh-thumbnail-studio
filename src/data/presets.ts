@@ -75,6 +75,9 @@ export const ASPECT_RATIOS: Record<AspectRatioKey, AspectRatioSpec> = {
 };
 
 export const BACKGROUND_PRESETS: Record<BackgroundPresetKey, BackgroundPresetSpec> = {
+  'nebula-purple': { key: 'nebula-purple', name: 'Órbita Nullysh', description: 'Violeta, halo orbital e preto profundo', imageUrl: '', swatchGradient: 'linear-gradient(135deg,#08030f,#7623ae,#08030f)', isDark: true },
+  'cyber-grid': { key: 'cyber-grid', name: 'Grid Cyber', description: 'Grade em perspectiva e luz roxa', imageUrl: '', swatchGradient: 'linear-gradient(160deg,#08030f,#371b5d)', isDark: true },
+  'silver-studio': { key: 'silver-studio', name: 'Estúdio Prata', description: 'Prata editorial e órbita lilás', imageUrl: '', swatchGradient: 'linear-gradient(135deg,#ece8f4,#b3accc,#fcfaff)', isDark: false },
   'nullysh-sky': {
     key: 'nullysh-sky',
     name: 'Céu Nullysh',
@@ -130,6 +133,7 @@ export const STICKER_SUGGESTIONS: string[] = [
 ];
 
 export const DEFAULT_CONFIG: ThumbnailConfig = {
+  titleFont: 'rounded', subtitleStyle: 'paper', composition: 'classic', character: 'none',
   aspectRatio: '16:9',
   background: 'nullysh-sky',
   title: 'PACK IA PRO',
@@ -215,6 +219,39 @@ export const CLICKBAIT_TURBO_PATCH: Partial<ThumbnailConfig> = {
 };
 
 export const CATEGORY_PRESETS: CategoryPreset[] = [
+  { id: 'gray-orbit', label: 'Gray Seller · Órbita', config: {
+    character: 'gray-seller', background: 'nebula-purple', title: 'CRIE E\nVENDA', titleFont: 'italic', titleCurvature: 0, titleSize: 112,
+    subtitle: 'Sua próxima ideia começa aqui', subtitleStyle: 'neon', tags: ['Design', 'Produtos', 'Nullysh'],
+    mockupPosition: 'right', mockupScale: 1.25, mockupRotation: 0, auraColor: 'purple', auraIntensity: .8,
+    frameStyle: 'purple', chromeFrame: 'none', ditherIntensity: .08, speedlinesStyle: 'none', sparklesCount: 6,
+  } },
+  { id: 'gray-dev', label: 'Gray Seller · Dev', config: {
+    character: 'gray-seller', background: 'cyber-grid', title: 'CONSTRUA\nO PRÓXIMO', titleFont: 'grotesk', titleCurvature: 0, titleSize: 90,
+    subtitle: 'Código, ferramentas e automação', subtitleStyle: 'neon', tags: ['Dev', 'IA', 'Nullysh'],
+    mockupPosition: 'left', mockupScale: 1.18, mockupRotation: 0, auraColor: 'purple', speedlinesStyle: 'none',
+    chromeFrame: 'chrome-solid', ditherIntensity: .06, sparklesCount: 3,
+  } },
+  { id: 'gray-spotlight', label: 'Gray Seller · Spotlight', config: {
+    character: 'gray-seller', background: 'nebula-purple', title: 'GRAY SELLER', titleFont: 'grotesk', titleCurvature: 0, titleSize: 94,
+    composition: 'poster', subtitle: 'Recursos para criar e evoluir', subtitleStyle: 'neon', showTags: false,
+    mockupPosition: 'center', mockupScale: .78, mockupRotation: 0, auraColor: 'purple', speedlinesStyle: 'none',
+    frameStyle: 'purple', ditherIntensity: 0, sparklesCount: 8,
+  } },
+  { id: 'chrome-editorial', label: 'Prata Editorial', config: {
+    background: 'silver-studio', title: 'DESIGN\nESSENCIAL', titleFont: 'grotesk', titleCurvature: 0,
+    subtitle: 'Recursos para o seu próximo projeto', subtitleStyle: 'neon', mockupPosition: 'left', mockupRotation: 5,
+    chromeFrame: 'chrome-bevel', speedlinesStyle: 'none', ditherIntensity: .05, sparklesCount: 2,
+  } },
+  { id: 'sky-headline', label: 'Céu · Manchete', config: {
+    background: 'nullysh-sky', title: 'IDEIAS EM AÇÃO', titleFont: 'italic', titleCurvature: -4, composition: 'headline',
+    subtitle: 'Da inspiração ao seu próximo projeto', showTags: false, mockupPosition: 'center', mockupScale: .78,
+    chromeFrame: 'chrome-chain', speedlinesStyle: 'none', sparklesCount: 4,
+  } },
+  { id: 'sunset-pop', label: 'Sunset · Pop', config: {
+    background: 'sunset-soft', title: 'SEU NOVO\nKIT CRIATIVO', titleFont: 'rounded', titleCurvature: 18,
+    subtitle: 'Uma coleção de possibilidades', mockupPosition: 'left', mockupRotation: -8,
+    chromeFrame: 'chrome-dither', auraColor: 'gold', speedlinesStyle: 'vortex', speedlinesOpacity: .12,
+  } },
   {
     id: 'pack-ia',
     label: 'Pack de IA',

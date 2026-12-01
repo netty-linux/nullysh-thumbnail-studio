@@ -42,6 +42,9 @@ function resolveBaseUrl(req?: Request): string {
 
 async function startServer() {
   const app = express();
+  // Serve the inference runtime before Vite so its dynamic WASM imports also work in development.
+  app.use('/onnx', express.static(path.resolve('public/onnx')));
+  app.use('/models', express.static(path.resolve('public/models')), (_req, res) => { res.sendStatus(404); });
 
   app.use(express.json({ limit: '25mb' }));
 

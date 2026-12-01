@@ -43,6 +43,7 @@ import type {
   Y2KStickerType,
 } from '../types/thumbnail';
 import { Y2KStickerIcon } from './Y2KStickerIcon';
+import { SubjectEnginePanel } from './SubjectEnginePanel';
 import {
   Button,
   CollapsibleSection,
@@ -112,7 +113,7 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        onChange({ mockupDataUrl: reader.result });
+        onChange({ character: 'none', mockupOriginalDataUrl: null, mockupDataUrl: reader.result });
       }
     };
     reader.readAsDataURL(file);
@@ -368,6 +369,29 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({
               />
 
               <div className="space-y-3">
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  Fonte do título
+                  <select aria-label="Fonte do título" className="mt-2 w-full rounded-md bg-[var(--bg-elevated)] p-2 text-[var(--text-primary)]" value={config.titleFont ?? 'rounded'} onChange={e => onChange({ titleFont: e.target.value as ThumbnailConfig['titleFont'] })}>
+                    <option value="rounded">Bubble · Fredoka</option>
+                    <option value="grotesk">Editorial · Jakarta</option>
+                    <option value="italic">Velocity · Jakarta Itálica</option>
+                  </select>
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  Composição
+                  <select aria-label="Composição" className="mt-2 w-full rounded-md bg-[var(--bg-elevated)] p-2 text-[var(--text-primary)]" value={config.composition ?? 'classic'} onChange={e => onChange({ composition: e.target.value as ThumbnailConfig['composition'] })}>
+                    <option value="classic">Clássica · texto e imagem lateral</option>
+                    <option value="poster">Pôster · título alto e imagem central</option>
+                    <option value="headline">Manchete · destaque superior</option>
+                  </select>
+                </label>
+                <label className="block text-xs text-[var(--text-secondary)]">
+                  Estilo do subtítulo
+                  <select aria-label="Estilo do subtítulo" className="mt-2 w-full rounded-md bg-[var(--bg-elevated)] p-2 text-[var(--text-primary)]" value={config.subtitleStyle ?? 'paper'} onChange={e => onChange({ subtitleStyle: e.target.value as ThumbnailConfig['subtitleStyle'] })}>
+                    <option value="paper">Papel rasgado</option>
+                    <option value="neon">Faixa Neon Nullysh</option>
+                  </select>
+                </label>
                 <SliderField
                   id="title-size"
                   label="Tamanho"
@@ -650,13 +674,13 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({
 
             <CollapsibleSection
               title="Mockup do produto"
-              defaultOpen={Boolean(config.mockupDataUrl)}
+              defaultOpen={Boolean(config.mockupDataUrl || config.character === 'gray-seller')}
               headerRight={
                 config.mockupDataUrl ? (
                   <Button
                     variant="danger"
                     size="sm"
-                    onClick={() => onChange({ mockupDataUrl: null })}
+                    onClick={() => onChange({ mockupDataUrl: null, mockupOriginalDataUrl: null, character: 'none' })}
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Remover</span>
@@ -700,7 +724,18 @@ export const EditorSidebar: React.FC<EditorSidebarProps> = ({
                 </span>
               </button>
 
-              {config.mockupDataUrl && (
+              <div className="space-y-2">
+                <p className="text-xs text-[var(--text-secondary)]">Gray Seller · personagem principal</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Retrato oficial enviado por você. Para outra pose, use o upload e escolha sua imagem.</p>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => onChange({ character: 'gray-seller', mockupOriginalDataUrl: null, mockupRotation: 0, mockupScale: 1.2 })}>Usar Gray Seller</Button>
+                  <Button size="sm" onClick={() => onChange({ character: 'none' })}>Usar meu upload</Button>
+                </div>
+              </div>
+
+              <SubjectEnginePanel config={config} onChange={onChange} />
+
+              {(config.mockupDataUrl || config.character === 'gray-seller') && (
                 <div className="space-y-3 pt-1">
                   <div className="space-y-1.5">
                     <span className="text-xs text-[var(--text-secondary)] block">Posição</span>

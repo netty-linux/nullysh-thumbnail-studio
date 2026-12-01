@@ -32,7 +32,7 @@ const AspectRatioSchema = z.enum([
   '1.91:1',
   '3:2',
 ]);
-const BackgroundSchema = z.enum(['nullysh-sky', 'sunset-soft', 'chrome-dark']);
+const BackgroundSchema = z.enum(['nullysh-sky', 'sunset-soft', 'chrome-dark', 'nebula-purple', 'cyber-grid', 'silver-studio']);
 const BadgeStyleSchema = z.enum(['basefy-dark', 'frost-light']);
 const MockupPositionSchema = z.enum(['left', 'center', 'right']);
 const ChromeFrameSchema = z.enum([
@@ -109,8 +109,12 @@ const ClickbaitInputSchema = z.object({
 });
 
 export const GenerateThumbnailInputShape = {
+  titleFont: z.enum(['rounded', 'grotesk', 'italic']).optional(),
+  subtitleStyle: z.enum(['paper', 'neon']).optional(),
+  composition: z.enum(['classic', 'poster', 'headline']).optional(),
+  character: z.enum(['none', 'gray-seller']).optional(),
   preset: z
-    .enum(['pack-ia', 'prompts', 'software-proprio', 'design-template', 'estrategia'])
+    .enum(['pack-ia', 'prompts', 'software-proprio', 'design-template', 'estrategia', 'gray-orbit', 'gray-dev', 'gray-spotlight', 'chrome-editorial', 'sky-headline', 'sunset-pop'])
     .optional()
     .describe('Preset base de categoria da loja Nullysh antes de aplicar os campos customizados'),
   turboClickbait: z
@@ -175,6 +179,10 @@ export function buildThumbnailConfigFromInput(input: GenerateThumbnailInput): Th
     ...DEFAULT_CONFIG,
     ...basePreset,
     ...turboPatch,
+    titleFont: input.titleFont ?? basePreset.titleFont ?? DEFAULT_CONFIG.titleFont,
+    subtitleStyle: input.subtitleStyle ?? basePreset.subtitleStyle ?? DEFAULT_CONFIG.subtitleStyle,
+    composition: input.composition ?? basePreset.composition ?? DEFAULT_CONFIG.composition,
+    character: input.character ?? basePreset.character ?? DEFAULT_CONFIG.character,
     aspectRatio: input.aspectRatio ?? DEFAULT_CONFIG.aspectRatio,
     background: input.background ?? basePreset.background ?? DEFAULT_CONFIG.background,
     title: input.title ?? basePreset.title ?? DEFAULT_CONFIG.title,
@@ -193,23 +201,25 @@ export function buildThumbnailConfigFromInput(input: GenerateThumbnailInput): Th
     badgeText: input.badgeText ?? basePreset.badgeText ?? DEFAULT_CONFIG.badgeText,
     showBadge: input.showBadge ?? basePreset.showBadge ?? DEFAULT_CONFIG.showBadge,
     badgeStyle: input.badgeStyle ?? basePreset.badgeStyle ?? DEFAULT_CONFIG.badgeStyle,
-    ditherIntensity: input.ditherIntensity ?? DEFAULT_CONFIG.ditherIntensity,
+    ditherIntensity: input.ditherIntensity ?? basePreset.ditherIntensity ?? DEFAULT_CONFIG.ditherIntensity,
     vibranceBoost:
       input.vibranceBoost ??
       (input.turboClickbait ? CLICKBAIT_TURBO_PATCH.vibranceBoost : undefined) ??
+      basePreset.vibranceBoost ??
       DEFAULT_CONFIG.vibranceBoost,
-    chromeFrame: input.chromeFrame ?? DEFAULT_CONFIG.chromeFrame,
-    chromeFrameScale: input.chromeFrameScale ?? DEFAULT_CONFIG.chromeFrameScale,
+    chromeFrame: input.chromeFrame ?? basePreset.chromeFrame ?? DEFAULT_CONFIG.chromeFrame,
+    chromeFrameScale: input.chromeFrameScale ?? basePreset.chromeFrameScale ?? DEFAULT_CONFIG.chromeFrameScale,
     edgeBloom:
       input.edgeBloom ??
       (input.turboClickbait ? CLICKBAIT_TURBO_PATCH.edgeBloom : undefined) ??
+      basePreset.edgeBloom ??
       DEFAULT_CONFIG.edgeBloom,
     mockupDataUrl: input.mockup?.imageUrl ?? null,
-    mockupPosition: input.mockup?.position ?? DEFAULT_CONFIG.mockupPosition,
-    mockupScale: input.mockup?.scale ?? DEFAULT_CONFIG.mockupScale,
-    mockupRotation: input.mockup?.rotation ?? DEFAULT_CONFIG.mockupRotation,
-    mockupOffsetY: input.mockup?.offsetY ?? DEFAULT_CONFIG.mockupOffsetY,
-    mockupShadow: input.mockup?.shadow ?? DEFAULT_CONFIG.mockupShadow,
+    mockupPosition: input.mockup?.position ?? basePreset.mockupPosition ?? DEFAULT_CONFIG.mockupPosition,
+    mockupScale: input.mockup?.scale ?? basePreset.mockupScale ?? DEFAULT_CONFIG.mockupScale,
+    mockupRotation: input.mockup?.rotation ?? basePreset.mockupRotation ?? DEFAULT_CONFIG.mockupRotation,
+    mockupOffsetY: input.mockup?.offsetY ?? basePreset.mockupOffsetY ?? DEFAULT_CONFIG.mockupOffsetY,
+    mockupShadow: input.mockup?.shadow ?? basePreset.mockupShadow ?? DEFAULT_CONFIG.mockupShadow,
     extraImageDataUrl: input.extraImage?.imageUrl ?? null,
     extraImageX: input.extraImage?.x ?? DEFAULT_CONFIG.extraImageX,
     extraImageY: input.extraImage?.y ?? DEFAULT_CONFIG.extraImageY,
@@ -294,7 +304,7 @@ export function buildThumbnailConfigFromInput(input: GenerateThumbnailInput): Th
       turboPatch.arrowPulseRing ??
       DEFAULT_CONFIG.arrowPulseRing,
     frameStyle:
-      input.clickbait?.frameStyle ?? turboPatch.frameStyle ?? DEFAULT_CONFIG.frameStyle,
+      input.clickbait?.frameStyle ?? turboPatch.frameStyle ?? basePreset.frameStyle ?? DEFAULT_CONFIG.frameStyle,
   };
 
   return merged;
@@ -470,7 +480,7 @@ export function createNullyshMcpServer(getBaseUrl: () => string): McpServer {
         title: z.string().describe('Título principal impactante (até 2 linhas com \\n)'),
         subtitle: z.string().optional().describe('Subtítulo no papel rasgado creme'),
         categoryPreset: z
-          .enum(['pack-ia', 'prompts', 'software-proprio', 'design-template', 'estrategia'])
+          .enum(['pack-ia', 'prompts', 'software-proprio', 'design-template', 'estrategia', 'gray-orbit', 'gray-dev', 'gray-spotlight', 'chrome-editorial', 'sky-headline', 'sunset-pop'])
           .default('pack-ia'),
         hookText: z.string().optional().describe('Texto da fita de gancho (ex: MÉTODO VALIDADO)'),
         offerStickerText: z.string().optional().describe('Texto do starburst (ex: -70%\\nOFF)'),

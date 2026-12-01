@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "project": {
+    "name": "react-example",
+    "productType": null,
+    "stack": [
+      "react",
+      "tailwind-v4",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "src/index.css"
+    ],
+    "components": [
+      "src/components/ui"
+    ],
+    "assets": [
+      "src/assets"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {
+      "--border-subtle": {
+        "value": "rgba(255, 255, 255, 0.08)",
+        "source": "src/index.css"
+      },
+      "--border-strong": {
+        "value": "rgba(255, 255, 255, 0.16)",
+        "source": "src/index.css"
+      },
+      "--text-primary": {
+        "value": "#f8fafc",
+        "source": "src/index.css"
+      },
+      "--text-secondary": {
+        "value": "#cbd5e1",
+        "source": "src/index.css"
+      },
+      "--text-muted": {
+        "value": "#7b8698",
+        "source": "src/index.css"
+      },
+      "--accent": {
+        "value": "#7c3aed",
+        "source": "src/index.css"
+      },
+      "--accent-hover": {
+        "value": "#6d28d9",
+        "source": "src/index.css"
+      },
+      "--accent-soft": {
+        "value": "rgba(124, 58, 237, 0.16)",
+        "source": "src/index.css"
+      },
+      "--accent-border": {
+        "value": "rgba(167, 139, 250, 0.45)",
+        "source": "src/index.css"
+      },
+      "--accent-text": {
+        "value": "#c4b5fd",
+        "source": "src/index.css"
+      }
+    },
+    "typography": {
+      "--font-sans": {
+        "value": "\"Geist\", ui-sans-serif, system-ui, -apple-system, sans-serif",
+        "source": "src/index.css"
+      },
+      "--font-mono": {
+        "value": "\"Geist Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",
+        "source": "src/index.css"
+      },
+      "--font-display": {
+        "value": "\"Fredoka\", ui-sans-serif, system-ui, sans-serif",
+        "source": "src/index.css"
+      }
+    },
+    "spacing": {},
+    "radius": {
+      "--radius-sm": {
+        "value": "6px",
+        "source": "src/index.css"
+      },
+      "--radius-md": {
+        "value": "8px",
+        "source": "src/index.css"
+      },
+      "--radius-lg": {
+        "value": "12px",
+        "source": "src/index.css"
+      }
+    },
+    "shadows": {
+      "--shadow-soft": {
+        "value": "0 8px 24px rgba(0, 0, 0, 0.36)",
+        "source": "src/index.css"
+      },
+      "--shadow-stage": {
+        "value": "0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.1)",
+        "source": "src/index.css"
+      }
+    },
+    "motion": {},
+    "density": "unknown"
+  },
+  "components": {
+    "installed": [
+      "StudioPrimitives"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [],
+    "avoid": []
+  },
+  "decisions": [
+    {
+      "date": "2026-12-01",
+      "decision": "Manter controles StudioPrimitives. Novos templates com tipografia Bubble/Editorial/Velocity, órbita violeta, grid cyber e prata editorial. Gray Seller usa o retrato fornecido pelo usuário, com enquadramento circular; não inventar poses ou expressões."
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "design.colorMode:light-and-dark",
+      "source": "src/index.css"
+    },
+    {
+      "fact": "design.tokens",
+      "source": "src/index.css"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-01T21:19:00.338Z"
+}

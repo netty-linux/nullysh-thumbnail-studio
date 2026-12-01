@@ -9,7 +9,7 @@ export type AspectRatioKey =
   | '1.91:1'
   | '3:2';
 
-export type BackgroundPresetKey = 'nullysh-sky' | 'sunset-soft' | 'chrome-dark';
+export type BackgroundPresetKey = 'nullysh-sky' | 'sunset-soft' | 'chrome-dark' | 'nebula-purple' | 'cyber-grid' | 'silver-studio';
 
 export type MockupPosition = 'left' | 'center' | 'right';
 
@@ -80,6 +80,11 @@ export interface BackgroundPresetSpec {
 }
 
 export interface ThumbnailConfig {
+  titleFont?: 'rounded' | 'grotesk' | 'italic';
+  subtitleStyle?: 'paper' | 'neon';
+  composition?: 'classic' | 'poster' | 'headline';
+  character?: 'none' | 'gray-seller';
+  mockupOriginalDataUrl?: string | null;
   aspectRatio: AspectRatioKey;
   background: BackgroundPresetKey;
   title: string;
@@ -151,7 +156,7 @@ export interface CustomPreset {
   id: string;
   label: string;
   createdAt: number;
-  config: Omit<ThumbnailConfig, 'mockupDataUrl' | 'extraImageDataUrl'>;
+  config: Omit<ThumbnailConfig, 'mockupDataUrl' | 'extraImageDataUrl' | 'mockupOriginalDataUrl'>;
 }
 
 export interface SavedThumbnailItem {

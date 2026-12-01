@@ -1,3 +1,4 @@
+import { titleFont, drawTemplateBackground, GRAY_SELLER_IMAGE } from './templateStyles';
 import { ASPECT_RATIOS, BACKGROUND_PRESETS } from '../data/presets';
 import type {
   ArrowColor,
@@ -43,7 +44,7 @@ export function loadImageCached(url: string): Promise<HTMLImageElement | null> {
 }
 
 export function preloadBackgroundAssets(): Promise<void> {
-  const urls = Object.values(BACKGROUND_PRESETS).map((bg) => bg.imageUrl);
+  const urls = Object.values(BACKGROUND_PRESETS).map((bg) => bg.imageUrl).filter(Boolean);
   return Promise.all(urls.map((u) => loadImageCached(u))).then(() => undefined);
 }
 
@@ -434,7 +435,8 @@ function layoutTitleLines(
   centerX: number,
   centerY: number,
   curvature: number,
-  maxWidth: number
+  maxWidth: number,
+  fontStyle: ThumbnailConfig['titleFont'] = 'rounded'
 ): {
   placements: CharPlacement[];
   minY: number;
@@ -444,7 +446,7 @@ function layoutTitleLines(
   effectiveFontSize: number;
 } {
   let effectiveFontSize = fontSize;
-  ctx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+  ctx.font = titleFont(effectiveFontSize, fontStyle);
 
   let widestLine = 0;
   for (const line of lines) {
@@ -454,7 +456,7 @@ function layoutTitleLines(
 
   if (widestLine > maxWidth && widestLine > 0) {
     effectiveFontSize = Math.max(36, Math.floor(effectiveFontSize * (maxWidth / widestLine)));
-    ctx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+    ctx.font = titleFont(effectiveFontSize, fontStyle);
   }
 
   const lineHeight = effectiveFontSize * 1.06;
@@ -556,7 +558,8 @@ function drawChromeTitle(
     centerX,
     centerY,
     config.titleCurvature,
-    maxWidth
+    maxWidth,
+    config.titleFont
   );
 
   const pad = effectiveFontSize * 0.55;
@@ -573,7 +576,7 @@ function drawChromeTitle(
 
   cCtx.scale(renderScale, renderScale);
   cCtx.translate(-boxX, -boxY);
-  cCtx.font = `700 ${effectiveFontSize}px "Fredoka", sans-serif`;
+  cCtx.font = titleFont(effectiveFontSize, config.titleFont);
   cCtx.textAlign = 'center';
   cCtx.textBaseline = 'middle';
   cCtx.lineJoin = 'round';
@@ -1008,7 +1011,7 @@ function drawCornerBadge(
 
   const margin = Math.round(w * 0.036);
   const placeRight =
-    Boolean(config.mockupDataUrl) &&
+    Boolean(config.mockupDataUrl || config.character === 'gray-seller') &&
     config.mockupPosition === 'left' &&
     !(config.stickerShow && config.stickerPosition === 'top-right');
   const bx = placeRight ? w - margin - badgeW : margin;
@@ -1726,6 +1729,9 @@ function drawMockupImage(
   ctx.save();
   ctx.translate(anchorX, anchorY);
   ctx.rotate((config.mockupRotation * Math.PI) / 180);
+  if (config.character === 'gray-seller') {
+    ctx.beginPath(); ctx.ellipse(0, 0, drawW / 2, drawH / 2, 0, 0, Math.PI * 2); ctx.clip();
+  }
 
   if (edgeBloom > 0.05) {
     ctx.save();
@@ -1838,8 +1844,8 @@ export async function renderThumbnailToCanvas(
 
   const preset = BACKGROUND_PRESETS[config.background];
   const [bgImg, mockupImg, extraImg] = await Promise.all([
-    loadImageCached(preset.imageUrl),
-    config.mockupDataUrl ? loadImageCached(config.mockupDataUrl) : Promise.resolve(null),
+    preset.imageUrl ? loadImageCached(preset.imageUrl) : Promise.resolve(null),
+    config.character === 'gray-seller' ? loadImageCached(GRAY_SELLER_IMAGE) : config.mockupDataUrl ? loadImageCached(config.mockupDataUrl) : Promise.resolve(null),
     config.extraImageDataUrl ? loadImageCached(config.extraImageDataUrl) : Promise.resolve(null),
   ]);
 
@@ -1848,9 +1854,11 @@ export async function renderThumbnailToCanvas(
 
   // 1. Sky & Clouds
   drawSkyBackground(ctx, logicalW, logicalH, config, bgImg);
+  drawTemplateBackground(ctx, logicalW, logicalH, config);
 
   const hasMockup = Boolean(mockupImg);
   const isCenterMockup = hasMockup && config.mockupPosition === 'center';
+  const isPoster = config.composition === 'poster' || config.composition === 'headline';
 
   let textCenterX = logicalW * 0.5;
   let textMaxWidth = logicalW * 0.84;
@@ -1868,14 +1876,14 @@ export async function renderThumbnailToCanvas(
     mockupAnchor = { x: logicalW * 0.5, y: logicalH * 0.54 + config.mockupOffsetY };
   }
 
-  const titleCenterY = isCenterMockup
+  const titleCenterY = isPoster ? logicalH * (config.composition === 'headline' ? .13 : .17) : isCenterMockup
     ? logicalH * 0.24
     : config.showSubtitle || config.showTags
     ? logicalH * 0.38
     : logicalH * 0.5;
 
-  const subtitleCenterY = isCenterMockup ? logicalH * 0.72 : logicalH * 0.64;
-  const tagsCenterY = isCenterMockup ? logicalH * 0.87 : logicalH * 0.825;
+  const subtitleCenterY = isPoster ? logicalH * .88 : isCenterMockup ? logicalH * .78 : logicalH * .64;
+  const tagsCenterY = isPoster ? logicalH * .95 : isCenterMockup ? logicalH * .9 : logicalH * .825;
 
   // 2. Speedlines / Impact Burst
   const burstFocalX = hasMockup && !isCenterMockup ? mockupAnchor.x : textCenterX;
@@ -1942,7 +1950,8 @@ export async function renderThumbnailToCanvas(
 
   // 9. Cream Torn Paper Strip Subtitle
   if (config.showSubtitle && config.subtitle.trim()) {
-    drawTornPaperSubtitle(
+    if (config.subtitleStyle === 'neon') drawHookRibbon(ctx, textCenterX, subtitleCenterY, config.subtitle, 'purple', Math.min(logicalW * .82, textMaxWidth + 32));
+    else drawTornPaperSubtitle(
       ctx,
       textCenterX,
       subtitleCenterY,
