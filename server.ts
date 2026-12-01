@@ -23,6 +23,7 @@ import {
 import { renderThumbnailNode } from './server/nodeCanvasRenderer.js';
 
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || (process.env.RENDER ? '0.0.0.0' : '127.0.0.1');
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 function resolveBaseUrl(req?: Request): string {
@@ -306,8 +307,8 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Nullysh Thumbnail Studio + MCP Server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Nullysh Creative Studio + MCP Server listening on http://${HOST}:${PORT}`);
   });
 }
 

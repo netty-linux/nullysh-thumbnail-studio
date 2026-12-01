@@ -1,7 +1,7 @@
 {
   "version": 1,
   "project": {
-    "name": "react-example",
+    "name": "Nullysh Creative Studio",
     "productType": null,
     "stack": [
       "react",
@@ -122,6 +122,10 @@
     {
       "date": "2026-12-01",
       "decision": "Manter controles StudioPrimitives. Novos templates com tipografia Bubble/Editorial/Velocity, órbita violeta, grid cyber e prata editorial. Gray Seller usa o retrato fornecido pelo usuário, com enquadramento circular; não inventar poses ou expressões."
+    },
+    {
+      "date": "2026-12-01",
+      "decision": "Foundation 2.0: dashboard neutro, roxo como destaque, Inter local na interface, Space Grotesk na marca, JetBrains Mono para atalhos. Reusar StudioPrimitives/EditorSidebar/CanvasPreview; IndexedDB com blobs e histórico. Editor clássico preservado."
     }
   ],
   "evidence": [
