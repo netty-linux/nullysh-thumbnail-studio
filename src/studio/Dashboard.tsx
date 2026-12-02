@@ -1,3 +1,4 @@
+import { createCreative, DIRECTIONS } from "../creative/engine";
 import type { RefObject } from "react";
 import {
   Plus,
@@ -99,7 +100,7 @@ export function Dashboard({
               <button onClick={() => setView("templates")}>
                 <Shapes size={20} />
                 <strong>Escolher um template</strong>
-                <span>11 composições editáveis</span>
+                <span>23 composições editáveis</span>
               </button>
               <button onClick={() => importRef.current?.click()}>
                 <Upload size={20} />
@@ -196,6 +197,31 @@ export function Dashboard({
       )}
       {view === "templates" && (
         <div className="cs-project-grid">
+          {DIRECTIONS.map((d) => {
+            const config = {
+              ...DEFAULT_CONFIG,
+              scene: createCreative(
+                {
+                  name: "SEU PRÓXIMO PRODUTO",
+                  benefit: "Recursos para criar e evoluir",
+                  character: [
+                    "alien-cyberpunk",
+                    "anime-editorial",
+                    "viral-ugc",
+                  ].includes(d.id),
+                },
+                { direction: d.id, seed: 1 },
+              ).scene,
+            };
+            return (
+              <TemplateCard
+                key={d.id}
+                label={d.name}
+                config={config}
+                onClick={() => void create(d.name, config)}
+              />
+            );
+          })}
           {CATEGORY_PRESETS.map((p) => (
             <TemplateCard
               key={p.id}
@@ -241,6 +267,37 @@ export function Dashboard({
           </div>
         </div>
       )}
+      {view === "characters" && (
+        <div className="cs-character-feature">
+          <img
+            src="/assets/gray-seller-presenting.png"
+            alt="Gray Seller apresentando, com transparência real"
+          />
+          <div>
+            <span className="cs-eyebrow">ASSET ISOLADO · PNG RGBA</span>
+            <h2>Gray Seller · apresentando</h2>
+            <p>
+              Personagem criado a partir da referência oficial, sem círculo ou
+              logotipo no fundo. Escala, posição, espelhamento, máscara e
+              efeitos continuam editáveis.
+            </p>
+            <button
+              className="cs-primary"
+              onClick={() =>
+                void create("Gray Seller · apresentando", {
+                  ...DEFAULT_CONFIG,
+                  scene: createCreative(
+                    { name: "SEU PRÓXIMO PRODUTO", character: true },
+                    { direction: "anime-editorial", seed: 1 },
+                  ).scene,
+                })
+              }
+            >
+              Criar com personagem transparente
+            </button>
+          </div>
+        </div>
+      )}
       {view === "brand" && <BrandKit notify={setNotice} fail={setError} />}
       {view === "exports" &&
         (exports.length ? (
@@ -267,7 +324,7 @@ export function Dashboard({
           </div>
         ))}
       <footer className="cs-dashboard-footer">
-        <span>NULLYSH CREATIVE STUDIO · Foundation</span>
+        <span>NULLYSH CREATIVE STUDIO · 2.0 beta</span>
         <span>Sem IA ou API paga obrigatória</span>
       </footer>
     </main>

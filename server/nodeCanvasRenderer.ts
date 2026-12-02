@@ -1,5 +1,6 @@
 import { titleFont, drawTemplateBackground, GRAY_SELLER_IMAGE } from '../src/utils/templateStyles.js';
 import fs from 'node:fs';
+import {renderScene} from '../src/core/renderer.js';
 import path from 'node:path';
 import {
   createCanvas,
@@ -2151,6 +2152,27 @@ export async function renderThumbnailNode(
   options: { format?: 'png' | 'webp'; scale?: 1 | 2 } = {}
 ): Promise<NodeRenderResult> {
   ensureFontsRegistered();
+  if(config.scene){
+    const scene=config.scene,scale=options.scale??2,format=options.format??'png';
+    for(const f of scene.fonts??[])GlobalFonts.register(Buffer.from(f.source.split(',')[1],'base64'),f.family);
+    for(const [pkg,name]of [['inter','Inter Variable'],['space-grotesk','Space Grotesk Variable'],['jetbrains-mono','JetBrains Mono Variable']]){
+      const folder=path.resolve('node_modules/@fontsource-variable/'+pkg+'/files');if(fs.existsSync(folder)){const file=fs.readdirSync(folder).find(n=>n.includes('-latin-wght-normal.woff2'));if(file)GlobalFonts.registerFromPath(path.join(folder,file),name);}
+    }
+    const barlow=path.resolve('node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2');if(fs.existsSync(barlow))GlobalFonts.registerFromPath(barlow,'Barlow Condensed');
+    if(scene.width*scene.height*scale*scale>48_000_000)throw Error('Exportação excede 48 megapixels');
+    const canvas=createCanvas(scene.width*scale,scene.height*scale),ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+    await renderScene(ctx as unknown as CanvasRenderingContext2D,scene,{
+      createCanvas:(w,h)=>createCanvas(w,h) as unknown as HTMLCanvasElement,
+      loadImage:async src=>{
+        if(src.startsWith('data:image/'))return await loadImage(Buffer.from(src.split(',')[1],'base64')) as unknown as CanvasImageSource;
+        if(!/^\/(assets|src\/assets)\/[a-zA-Z0-9_./ -]+$/.test(src)||src.includes('..'))throw Error('Fonte de imagem não permitida');
+        const file=path.resolve(src.startsWith('/assets/')?'public':'',src.replace(/^\//,''));return await loadImage(file) as unknown as CanvasImageSource;
+      }
+    });
+    const buffer=format==='webp'?await canvas.encode('webp',95):await canvas.encode('png');
+    const small=createCanvas(Math.max(1,Math.round(scene.width*.25)),Math.max(1,Math.round(scene.height*.25)));small.getContext('2d').drawImage(canvas,0,0,small.width,small.height);
+    const preview=await small.encode('webp',80);return {buffer,base64:buffer.toString('base64'),mimeType:format==='webp'?'image/webp':'image/png',width:canvas.width,height:canvas.height,previewBase64:preview.toString('base64'),previewDataUrl:'data:image/webp;base64,'+preview.toString('base64')};
+  }
 
   const format = options.format ?? 'png';
   const renderScale: 1 | 2 = options.scale ?? 2;

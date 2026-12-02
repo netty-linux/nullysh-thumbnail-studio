@@ -1,17 +1,19 @@
-# 2.0.0-foundation.1
+# 2.0.0-beta.1
 
-## Adicionado
+- Editor real de camadas, grupos planos, transformações, alinhamento, guias, zoom/pan e propriedades.
+- Cena tipada com máscaras/crop e renderer Canvas compartilhado entre UI e Node.
+- Doze direções visuais, sementes, estratégias de título, tipografia, harmonias e variações editáveis.
+- Novo Gray Seller transparente, biblioteca e taxonomia expansível.
+- Dez apresentações de mockup, página real de PDF, prévia de vitrine e exportação PNG/JPG/WebP/SVG compatível.
+- Batch JSON/CSV/manifesto, ZIP organizado, recuperação, catálogo A/B com números reais informados.
+- API localhost protegida, CLI, OpenAPI, SQLite com imagens deduplicadas e fila cancelável.
+- Adaptador Codex opcional com validação, isolamento e timeout; ComfyUI indisponível explicitamente.
+- Desktop Windows Tauri, documentação, dezoito testes e seis demonstrações PNG.
 
-Dashboard, projetos com nomes e miniaturas reais, favoritos, busca, duplicação, biblioteca dos onze presets, cadastro de referência de Brand Kit, temas claro/escuro e Ctrl+K. Novo workspace com autosave, undo/redo e versões persistidas. Projetos portáteis JSON validados e banco IndexedDB com blobs separados, hash, gravação atômica e verificação de revisão.
+## Compatibilidade
 
-## Preservado
+Editor clássico, onze composições anteriores, galeria, presets, fontes e MCP históricos preservados. Não houve publicação automática. Limitações exatas constam no relatório.
 
-Editor clássico e sua galeria; migração copia artes sem removê-las. Templates, mockups, proporções, renderizadores, stickers, exportador e motor ONNX anteriores continuam disponíveis.
+## 2.0.0-foundation.1
 
-## Alterado
-
-Interface usa Inter, Space Grotesk e JetBrains Mono locais, com licenças incluídas. TypeScript estrito. Inicialização de produção compatível com Windows. Escuta padrão local em 127.0.0.1, com configuração para Render preservada.
-
-## Não incluído
-
-Editor genérico em camadas, novas direções inteligentes, LoRA/poses adicionais, pincel de máscara, mockups PDF, qualidade visual, providers IA, API v1/CLI de automação, manifesto da skill, Tauri e publicação da Foundation. Consulte o plano e o relatório.
+Primeira etapa: dashboard, persistência, recuperação, histórico, projeto portátil, temas e compatibilidade com a galeria anterior.

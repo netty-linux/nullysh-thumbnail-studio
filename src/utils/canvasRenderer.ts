@@ -1,4 +1,5 @@
 import { titleFont, drawTemplateBackground, GRAY_SELLER_IMAGE } from './templateStyles';
+import {renderScene} from '../core/renderer';
 import { ASPECT_RATIOS, BACKGROUND_PRESETS } from '../data/presets';
 import type {
   ArrowColor,
@@ -1813,6 +1814,7 @@ function drawExtraImage(
   ctx.restore();
 }
 
+import {ensureSceneFonts} from '../core/browserFonts';
 export interface RenderOptions {
   scale?: number;
 }
@@ -1822,6 +1824,12 @@ export async function renderThumbnailToCanvas(
   config: ThumbnailConfig,
   options: RenderOptions = {}
 ): Promise<void> {
+  if(config.scene){
+    const scene=config.scene,scale=options.scale??1;
+    await ensureSceneFonts(scene);canvas.width=Math.round(scene.width*scale);canvas.height=Math.round(scene.height*scale);
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas indisponível');ctx.setTransform(scale,0,0,scale,0,0);
+    await renderScene(ctx,scene,{createCanvas:(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},loadImage:loadImageCached});return;
+  }
   if (typeof document !== 'undefined' && document.fonts) {
     await document.fonts.ready;
   }

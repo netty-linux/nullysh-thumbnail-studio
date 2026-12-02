@@ -1,4 +1,6 @@
 import 'dotenv/config';
+import {StudioService} from './server/studioService.js';
+import {studioApi} from './server/studioApi.js';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,6 +50,9 @@ async function startServer() {
   app.use('/models', express.static(path.resolve('public/models')), (_req, res) => { res.sendStatus(404); });
 
   app.use(express.json({ limit: '25mb' }));
+  // Automation is separate from the historical public render API.
+  if(process.env.STUDIO_API_TOKEN&&!process.env.RENDER){const studio=new StudioService();app.use('/api/v1',studioApi(studio));}
+  else app.use('/api/v1',(_q,r)=>{r.status(503).json({error:'Automação local desativada. Configure STUDIO_API_TOKEN no computador.'});});
 
   // CORS for remote MCP clients & inspectors
   app.use((req, res, next) => {

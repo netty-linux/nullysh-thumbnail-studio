@@ -1,3 +1,4 @@
+import type {Scene} from '../core/scene';
 export type AspectRatioKey =
   | '16:9'
   | '4:3'
@@ -80,6 +81,7 @@ export interface BackgroundPresetSpec {
 }
 
 export interface ThumbnailConfig {
+  scene?: Scene;
   titleFont?: 'rounded' | 'grotesk' | 'italic';
   subtitleStyle?: 'paper' | 'neon';
   composition?: 'classic' | 'poster' | 'headline';

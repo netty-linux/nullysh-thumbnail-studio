@@ -126,6 +126,10 @@
     {
       "date": "2026-12-01",
       "decision": "Foundation 2.0: dashboard neutro, roxo como destaque, Inter local na interface, Space Grotesk na marca, JetBrains Mono para atalhos. Reusar StudioPrimitives/EditorSidebar/CanvasPreview; IndexedDB com blobs e histórico. Editor clássico preservado."
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Workspace profissional mantém as superfícies neutras e controles existentes; árvore de camadas à esquerda e propriedades à direita. Doze direções alteram geometria e hierarquia. O retrato oficial permanece referência; a nova arte Gray Seller apresentando é um PNG com alpha real. Vitrine pequena e alertas técnicos substituem notas comerciais inventadas."
     }
   ],
   "evidence": [

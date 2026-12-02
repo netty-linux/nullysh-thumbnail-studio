@@ -1,0 +1,1 @@
+{"identifier":"default","description":"Janela local sem acesso arbitrário ao sistema de arquivos ou comandos.","windows":["main"],"permissions":["core:default"]}

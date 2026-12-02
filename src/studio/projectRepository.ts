@@ -1,5 +1,6 @@
 import type { ThumbnailConfig } from "../types/thumbnail";
 import { DEFAULT_CONFIG } from "../data/presets";
+import {mapSceneImages} from '../core/assets';
 import {
   parsePortableProject,
   type ProjectRecord,
@@ -104,6 +105,12 @@ async function encode(config: ThumbnailConfig) {
     assets.push(asset);
     stored[field] = "asset:" + asset.id;
   }
+  if(config.scene)stored.scene=await mapSceneImages(config.scene,async value=>{
+    if(value.startsWith('asset:'))return value;
+    if(!/^(data:image\/|blob:|\/assets\/|\/src\/assets\/)/.test(value))throw Error('Imagem de camada inválida');
+    const response=await fetch(value);if(!response.ok)throw Error('Imagem de camada indisponível');
+    const asset=await blobAsset(await response.blob());assets.push(asset);return 'asset:'+asset.id;
+  });
   return { stored, assets };
 }
 async function hydrate(config: ThumbnailConfig) {
@@ -123,6 +130,11 @@ async function hydrate(config: ThumbnailConfig) {
     value[field] = URL.createObjectURL(row.blob);
     urls.push(value[field]);
   }
+  if(config.scene)value.scene=await mapSceneImages(config.scene,async source=>{
+    if(!source.startsWith('asset:'))return source;
+    const row=await req(database.transaction('assets').objectStore('assets').get(source.slice(6)));if(!row?.blob)throw Error('Imagem de camada não encontrada');
+    const url=URL.createObjectURL(row.blob);urls.push(url);return url;
+  });
   return {
     config: value,
     release: () => urls.forEach((u) => URL.revokeObjectURL(u)),
@@ -259,6 +271,10 @@ export async function exportProject(snapshot: Snapshot) {
       config[key] = `data:${blob.type};base64,${btoa(chunks.join(""))}`;
     }
   }
+  if(config.scene)config.scene=await mapSceneImages(config.scene,async source=>{
+    const response=await fetch(source);if(!response.ok)throw Error('Falha ao incorporar camada');const blob=await response.blob(),bytes=new Uint8Array(await blob.arrayBuffer()),chunks:string[]=[];
+    for(let i=0;i<bytes.length;i+=8192)chunks.push(String.fromCharCode(...bytes.subarray(i,i+8192)));return `data:${blob.type};base64,${btoa(chunks.join(''))}`;
+  });
   return parsePortableProject({
     schemaVersion: 1,
     application: "nullysh-creative-studio",

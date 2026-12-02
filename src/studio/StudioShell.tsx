@@ -26,6 +26,7 @@ import { Workspace, type ExportEntry } from "./Workspace";
 import { StudioDialog } from "./StudioDialog";
 import LegacyStudio from "../LegacyStudio";
 import "@fontsource-variable/inter";
+import '@fontsource/barlow-condensed/800.css';
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./studio.css";

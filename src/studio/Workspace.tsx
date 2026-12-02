@@ -29,6 +29,9 @@ import {
 } from "./projectRepository";
 import { useProjectSession } from "./useProjectSession";
 import { StudioDialog } from "./StudioDialog";
+import { CreativeLab } from "../creative/CreativeLab";
+import { SceneEditor } from "../editor/SceneEditor";
+import { legacyToScene } from "../core/scene";
 
 export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob),
@@ -59,6 +62,7 @@ export function Workspace({
 }) {
   const session = useProjectSession(project),
     { config, name } = session.snapshot;
+  const [lab, setLab] = useState(false);
   const [controls, setControls] = useState(false),
     [inspector, setInspector] = useState(false),
     [focus, setFocus] = useState(false);
@@ -107,7 +111,7 @@ export function Workspace({
     setError("");
     try {
       await exportThumbnail2x(config, format);
-      const ratio = ASPECT_RATIOS[config.aspectRatio];
+      const ratio = config.scene ?? ASPECT_RATIOS[config.aspectRatio];
       onExport({
         id: project.id,
         name,
@@ -235,10 +239,19 @@ export function Workspace({
           Controles
         </button>
         <span>
-          {ASPECT_RATIOS[config.aspectRatio].width} ×{" "}
-          {ASPECT_RATIOS[config.aspectRatio].height}
+          {(config.scene ?? ASPECT_RATIOS[config.aspectRatio]).width} ×{" "}
+          {(config.scene ?? ASPECT_RATIOS[config.aspectRatio]).height}
         </span>
         <div className="cs-spacer" />
+        <button onClick={() => setLab(true)}>Direção criativa</button>
+        {!config.scene && (
+          <button
+            className="cs-primary"
+            onClick={() => apply({ scene: legacyToScene(config) })}
+          >
+            Editar camadas
+          </button>
+        )}
         <button onClick={() => void duplicate()} title="Duplicar projeto">
           <Copy size={14} />
           <span>Duplicar</span>
@@ -257,101 +270,123 @@ export function Workspace({
           <PanelRight size={14} />
         </button>
       </div>
-      <div className={"cs-workspace" + (focus ? " cs-focus" : "")}>
-        {!focus && (
-          <EditorSidebar
+      {config.scene ? (
+        <SceneEditor
+          scene={config.scene}
+          onChange={(scene) => apply({ scene })}
+        />
+      ) : (
+        <div className={"cs-workspace" + (focus ? " cs-focus" : "")}>
+          {!focus && (
+            <EditorSidebar
+              config={config}
+              activePresetId={null}
+              customPresets={custom}
+              selectedStickerId={sticker}
+              onSelectSticker={setSticker}
+              onChange={apply}
+              onApplyPreset={(p) =>
+                apply({
+                  ...DEFAULT_CONFIG,
+                  aspectRatio: config.aspectRatio,
+                  mockupDataUrl: config.mockupDataUrl,
+                  mockupOriginalDataUrl:
+                    p.config.character === "gray-seller"
+                      ? null
+                      : config.mockupOriginalDataUrl,
+                  extraImageDataUrl: config.extraImageDataUrl,
+                  ...p.config,
+                })
+              }
+              onSaveCustomPreset={(label) => {
+                const {
+                  mockupDataUrl: _,
+                  extraImageDataUrl: _e,
+                  mockupOriginalDataUrl: _o,
+                  ...rest
+                } = config;
+                setCustom(
+                  saveCustomPresets([
+                    {
+                      id: crypto.randomUUID(),
+                      label,
+                      createdAt: Date.now(),
+                      config: rest,
+                    },
+                    ...custom,
+                  ]),
+                );
+              }}
+              onApplyCustomPreset={(p) =>
+                apply({
+                  ...DEFAULT_CONFIG,
+                  ...p.config,
+                  mockupDataUrl: config.mockupDataUrl,
+                  extraImageDataUrl: config.extraImageDataUrl,
+                  mockupOriginalDataUrl: config.mockupOriginalDataUrl,
+                })
+              }
+              onDeleteCustomPreset={(id) =>
+                setCustom(saveCustomPresets(custom.filter((p) => p.id !== id)))
+              }
+              onReset={() =>
+                apply({ ...DEFAULT_CONFIG, aspectRatio: config.aspectRatio })
+              }
+              isOpenMobile={controls}
+              onCloseMobile={() => setControls(false)}
+            />
+          )}
+          <CanvasPreview
             config={config}
-            activePresetId={null}
-            customPresets={custom}
-            selectedStickerId={sticker}
             onSelectSticker={setSticker}
             onChange={apply}
-            onApplyPreset={(p) =>
-              apply({
-                ...DEFAULT_CONFIG,
-                aspectRatio: config.aspectRatio,
-                mockupDataUrl: config.mockupDataUrl,
-                mockupOriginalDataUrl:
-                  p.config.character === "gray-seller"
-                    ? null
-                    : config.mockupOriginalDataUrl,
-                extraImageDataUrl: config.extraImageDataUrl,
-                ...p.config,
-              })
-            }
-            onSaveCustomPreset={(label) => {
-              const {
-                mockupDataUrl: _,
-                extraImageDataUrl: _e,
-                mockupOriginalDataUrl: _o,
-                ...rest
-              } = config;
-              setCustom(
-                saveCustomPresets([
-                  {
-                    id: crypto.randomUUID(),
-                    label,
-                    createdAt: Date.now(),
-                    config: rest,
-                  },
-                  ...custom,
-                ]),
-              );
-            }}
-            onApplyCustomPreset={(p) =>
-              apply({
-                ...DEFAULT_CONFIG,
-                ...p.config,
-                mockupDataUrl: config.mockupDataUrl,
-                extraImageDataUrl: config.extraImageDataUrl,
-                mockupOriginalDataUrl: config.mockupOriginalDataUrl,
-              })
-            }
-            onDeleteCustomPreset={(id) =>
-              setCustom(saveCustomPresets(custom.filter((p) => p.id !== id)))
-            }
-            onReset={() =>
-              apply({ ...DEFAULT_CONFIG, aspectRatio: config.aspectRatio })
-            }
-            isOpenMobile={controls}
-            onCloseMobile={() => setControls(false)}
+            onAspectRatioChange={(aspectRatio) => apply({ aspectRatio })}
           />
-        )}
-        <CanvasPreview
-          config={config}
-          onSelectSticker={setSticker}
-          onChange={apply}
-          onAspectRatioChange={(aspectRatio) => apply({ aspectRatio })}
-        />
-        {inspector && !focus && (
-          <aside className="cs-inspector">
-            <h2>Documento</h2>
-            <dl>
-              <dt>Resolução</dt>
-              <dd>
-                {ASPECT_RATIOS[config.aspectRatio].width} ×{" "}
-                {ASPECT_RATIOS[config.aspectRatio].height}
-              </dd>
-              <dt>Último salvamento</dt>
-              <dd>{new Date(session.savedAt).toLocaleTimeString("pt-BR")}</dd>
-              <dt>Armazenamento</dt>
-              <dd>Local neste navegador</dd>
-            </dl>
-            <p>
-              Controles de composição preservados. A árvore de camadas
-              independente será implementada na próxima etapa.
-            </p>
-            <button onClick={() => void image("webp")} disabled={exporting}>
-              Exportar WebP 2×
-            </button>
-            <button onClick={() => void duplicate()}>Salvar como cópia</button>
-          </aside>
-        )}
-      </div>
+          {inspector && !focus && (
+            <aside className="cs-inspector">
+              <h2>Documento</h2>
+              <dl>
+                <dt>Resolução</dt>
+                <dd>
+                  {ASPECT_RATIOS[config.aspectRatio].width} ×{" "}
+                  {ASPECT_RATIOS[config.aspectRatio].height}
+                </dd>
+                <dt>Último salvamento</dt>
+                <dd>{new Date(session.savedAt).toLocaleTimeString("pt-BR")}</dd>
+                <dt>Armazenamento</dt>
+                <dd>Local neste navegador</dd>
+              </dl>
+              <p>
+                Controles de composição preservados. Use Editar camadas para
+                transformar esta composição em objetos independentes e
+                editáveis.
+              </p>
+              <button onClick={() => void image("webp")} disabled={exporting}>
+                Exportar WebP 2×
+              </button>
+              <button onClick={() => void duplicate()}>
+                Salvar como cópia
+              </button>
+            </aside>
+          )}
+        </div>
+      )}
       <footer className="cs-work-footer">
-        <span>Etapa Foundation · edição de composição</span>
+        <span>
+          {config.scene
+            ? "Camadas editáveis · Shift para seleção múltipla"
+            : "Composição compatível · converta para editar camadas"}
+        </span>
         <span>Ctrl+S salvar · Ctrl+Z desfazer · Ctrl+K buscar</span>
       </footer>
+      {lab && (
+        <CreativeLab
+          name={name}
+          base={config.scene}
+          onApply={(scene) => apply({ scene })}
+          onClose={() => setLab(false)}
+        />
+      )}
       {versions && (
         <StudioDialog
           title="Histórico de versões"

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {sceneSchema} from '../core/scene';
 import {
   DEFAULT_CONFIG,
   ASPECT_RATIOS,
@@ -15,6 +16,7 @@ const image = z
   )
   .nullable();
 const shape: Record<string, z.ZodType> = {};
+shape.scene = sceneSchema.optional();
 for (const [key, value] of Object.entries(DEFAULT_CONFIG)) {
   if (key.endsWith("DataUrl")) shape[key] = image;
   else if (typeof value === "number")

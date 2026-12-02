@@ -1,0 +1,9 @@
+{
+ "$schema":"../node_modules/@tauri-apps/cli/config.schema.json",
+ "productName":"Nullysh Creative Studio",
+ "version":"2.0.0-beta.1",
+ "identifier":"com.nullysh.creativestudio",
+ "build":{"beforeBuildCommand":"npm run build","frontendDist":"../dist","devUrl":"http://localhost:3000","beforeDevCommand":"npm run dev"},
+ "app":{"windows":[{"title":"Nullysh Creative Studio 2.0","width":1440,"height":960,"minWidth":800,"minHeight":600}],"security":{"csp":"default-src 'self' asset: http://asset.localhost; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost data: blob: http://localhost:* http://127.0.0.1:*"}},
+ "bundle":{"active":false}
+}

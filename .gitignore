@@ -11,3 +11,5 @@ public/onnx/
 public/models/u2netp.onnx
 public/models/yolos-tiny/
 public/models/modnet/
+src-tauri/target/
+src-tauri/gen/

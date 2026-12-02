@@ -1,61 +1,52 @@
-# Nullysh Creative Studio 2.0 — Foundation
+# Nullysh Creative Studio 2.0 beta
 
-AI-Powered Commercial Design Engine. Primeira etapa funcional da evolução do Thumb Maker; não é a implementação completa das sete fases do briefing.
+Estúdio local de thumbnails e criativos comerciais. Edição por camadas, 12 direções visuais, variações determinísticas, Gray Seller transparente, mockups e exportação real. Funciona sem assinatura de IA. O editor anterior continua em **Editor clássico**.
 
-## Executar no Windows, Linux ou macOS
+## Abrir
 
-Requer Node.js 22.9 ou posterior. Não exige chave de IA para usar o editor.
+No pacote Windows, abra `Nullysh-Creative-Studio.exe`. Usa o WebView2 do Windows e salva projetos no armazenamento do aplicativo. A API e a CLI são opcionais, executadas pelo projeto Node separadamente.
 
-```sh
+Pelo código-fonte, instale **Node 24** e execute na pasta do projeto:
+
+```powershell
 npm ci
-npm run dev
-```
-
-Abra `http://127.0.0.1:3000`. A primeira execução prepara os modelos abertos U2NETP, MODNet e YOLOS, com versões fixas e verificação SHA-256. Precisa de rede para baixar dependências e aproximadamente 40 MB de modelos. As análises de imagem rodam no navegador, com até 1600 px no lado maior. Fontes da interface são incluídas localmente.
-
-```sh
 npm run build
 npm start
-npm run lint
-npm test
 ```
 
-`PORT` define a porta e `HOST` o endereço de escuta. O padrão local é `127.0.0.1`. No Render, o ambiente `RENDER` habilita a escuta pública necessária para o serviço web. Não foi feita publicação desta etapa automaticamente.
+Abra http://127.0.0.1:3000. Para desenvolvimento, `npm run dev`. A primeira preparação baixa os modelos de visão para `public/models`; U2NETP é conferido por SHA-256. Fontes e runtime WASM são locais. O motor de visão não envia imagens a serviços externos.
 
-## O que funciona nesta etapa
+## Criar
 
-- Dashboard de projetos com prévias reais, busca, favoritos, duplicação e onze templates anteriores.
-- Workspace com nome do projeto, autosave, undo/redo de composição e histórico das últimas 30 gravações.
-- Persistência IndexedDB com imagens em blobs separados, deduplicação por hash e transações atômicas.
-- Verificação de revisão impede sobrescrever alterações feitas por outra aba.
-- Projetos JSON portáteis, importados sempre como novas cópias e validados por schema.
-- Importação idempotente da galeria antiga, sem apagar o `localStorage` original. Novas artes salvas no editor clássico são importadas ao voltar.
-- Tema claro/escuro, Ctrl+K, referências de Brand Kit e retrato oficial do Gray Seller.
-- Exportações PNG/WebP 2× e registro local do histórico de exportações.
-- Templates, proporções, stickers, preview, motor de recorte/detecção e MCP anteriores preservados.
+1. Abra **Templates**: 12 novas direções e 11 composições anteriores.
+2. **Direção criativa** reúne criação rápida, lote, catálogo A/B e Codex opcional. Informe nome, benefício e conteúdo real; gere 6, 12 ou 24 variações.
+3. Edite uma arte ou salve-a nos favoritos. Selecione objetos na tela ou na árvore, arraste, redimensione, gire, agrupe, alinhe, oculte, bloqueie e reordene. Shift seleciona vários. Ctrl+Z/Y desfaz/refaz, Ctrl+S salva, Ctrl+D duplica. Alt+arraste desloca a visualização ampliada.
+4. **Biblioteca de assets** tem retrato oficial, Gray Seller isolado com alpha e formas vetoriais. Há taxonomia para 30 poses e 20 expressões; existem duas artes, não centenas de combinações prontas.
+5. Numa imagem, use **Remover fundo automaticamente**. O original permanece intacto. O detector informa categorias quando há confiança; a máscara localiza o assunto mesmo sem categoria. **Enquadrar assunto detectado** aplica crop não destrutivo. O pincel manual remove/restaura áreas.
+6. **Produção · PDF · revisão · exportar** importa a primeira página real de PDF, cria apresentações em dez modelos, mostra a vitrine em 320/160 px e aponta problemas técnicos. Exporte PNG/JPG/WebP em 1×/2×/3×; SVG somente em cenas compatíveis.
 
-Os projetos pertencem à origem do navegador: porta, domínio e perfil fazem diferença. Não são sincronizados entre computadores. Exporte `.nullysh.json` antes de limpar dados do navegador ou mudar de origem. Em caso de falha de armazenamento, o app mostra erro e não declara o projeto salvo. O navegador pode remover armazenamento local; o JSON é o backup portátil.
+Mockups são composições 2D/2,5D. Stack/bundle repetem o mesmo arquivo escolhido e indicam isso na arte. Sem arquivo real de produto, a geração identifica a capa como **MOCKUP CONCEITUAL**.
 
-## Arquitetura
+## Dados e recuperação
 
-- `src/studio/contracts.ts`: contrato de projeto portátil e validação.
-- `src/studio/projectRepository.ts`: banco, blobs, migração e controle de revisão.
-- `src/studio/history.ts` e `useProjectSession.ts`: histórico de edição e fila de autosave.
-- `StudioShell`, `Dashboard`, `Workspace`, `LibraryPanels`: interface modular com componentes existentes.
-- `src/LegacyStudio.tsx`: editor clássico preservado.
-- `src/utils/canvasRenderer.ts` e `server/nodeCanvasRenderer.ts`: renderizadores anteriores. Unificar a futura árvore de cena antes de criar a nova CLI.
-- `src/utils/vision.worker.ts`: recorte e detecção existentes, fora da thread principal.
+Há autosave, 30 versões e histórico limitado a 50 estados. **Projeto JSON** cria backup portátil com imagens incorporadas. IndexedDB guarda projetos e blobs deduplicados. A galeria anterior é importada sem apagar o original. Navegador e desktop têm armazenamentos separados: transfira documentos por JSON.
 
-IndexedDB usa schema 1, com stores `projects`, `assets`, `versions` e `meta`. Configurações pequenas de tema, Brand Kit e histórico de exportações ficam em `localStorage`. Imagens de projetos são armazenadas como blobs, com referências `asset:hash`. Versões preservam referências aos mesmos assets. Coleta de assets órfãos ainda não foi implementada.
+A API/CLI usam SQLite em `work/studio-data`, com imagens deduplicadas em BLOBs e gravação transacional. `STUDIO_DATA_DIR` muda o local. O banco da automação é separado do IndexedDB; não há sincronização automática entre eles.
 
-## API, CLI, desktop e IA
+## Automação e IA
 
-A API v1, CLI `nullysh`, Tauri/SQLite desktop e providers de IA são etapas futuras. Não há comando de geração ou integração com Codex/ComfyUI simulados. A API e MCP legados continuam disponíveis conforme o código anterior; esta etapa não muda seus contratos nem cria integração com a loja Basefy.
+Leia [API e CLI](docs/AUTOMACAO.md), [Arquitetura](docs/ARQUITETURA.md) e [Skill](docs/SKILL-INTEGRACAO.md). A API local exige Bearer token e fica desligada sem configuração. Esta atualização não publica produtos nem usa o Basefy MCP.
 
-O Brand Kit é um cadastro de referência nesta fase, sem aplicação automática da paleta. A interface ainda edita parâmetros de composição; não há árvore genérica de camadas, seleção múltipla ou novas poses do personagem.
+O diretor local usa regras explícitas. Reconhece aumentar título, reduzir texto, espelhar imagem e fundo claro/escuro. Codex é opcional, com resposta validada, timeout e cancelamento; a autenticação permanece no CLI oficial. ComfyUI fica identificado como indisponível sem integração específica de workflow/modelos; não há geração simulada.
 
-## Testes e continuidade
+## Verificar e empacotar
 
-Consulte `QA-FOUNDATION.md` e `UPGRADE-2.0.md`. O backlog cobre editor em camadas, doze direções artísticas, mockups/PDF, pincel de máscara, avaliação visual real, IA opcional, API/CLI/fila, integração de manifesto e desktop. As seis peças demonstrativas do produto ALIEN PROMPT ENGINEERING dependem dessas próximas etapas e da conferência dos arquivos reais do produto.
+```powershell
+npm run lint
+npm test
+npm run build
+npm run cli -- doctor
+npm run desktop:build -- --no-bundle
+```
 
-Licenças de fontes, modelos e runtime em `public/licenses` e `VISION-NOTICES.md`.
+O build desktop requer Rust e ferramentas C++ do Windows. O executável sai em `src-tauri/target/release`. Esta é uma beta sem instalador assinado. Cobertura e limites estão no [Relatório 2.0](RELATORIO-2.0.md).

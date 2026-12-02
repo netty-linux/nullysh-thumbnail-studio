@@ -1,0 +1,15 @@
+[package]
+name = "nullysh-creative-studio"
+version = "2.0.0-beta.1"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
