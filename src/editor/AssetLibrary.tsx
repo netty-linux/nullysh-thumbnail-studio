@@ -32,8 +32,8 @@ export function AssetLibrary({
         onChange={(e) => setQuery(e.target.value)}
       />
       <p>
-        Identidade preservada a partir da referência. Duas artes disponíveis; as
-        demais poses e expressões são categorias para expansão.
+        Identidade preservada a partir da referência. {assets.length} artes
+        disponíveis; as demais poses e expressões são categorias para expansão.
       </p>
       <div className="creative-grid">
         {assets

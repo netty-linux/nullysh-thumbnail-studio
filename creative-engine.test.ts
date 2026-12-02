@@ -7,7 +7,7 @@ import {
 } from "./src/creative/engine";
 import { contrast, inspectScene } from "./src/creative/quality";
 import { parseCsv, parseManifest } from "./src/core/importManifest";
-test("12 direções diferentes, determinísticas e sem provas inventadas", () => {
+test("direções diferentes, determinísticas e sem provas inventadas", () => {
   const brief = {
     name: "ALIEN PROMPT ENGINEERING",
     included: ["14 módulos", "Método ÓRBITA"],
@@ -23,7 +23,7 @@ test("12 direções diferentes, determinísticas e sem provas inventadas", () =>
         ),
       ),
     ).size,
-    12,
+    DIRECTIONS.length,
   );
   assert.deepEqual(
     createCreative(brief, { seed: 3 }),

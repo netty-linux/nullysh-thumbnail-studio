@@ -20,6 +20,7 @@ export const generationSchema = z.object({
   seed: z.number().int().default(1),
   locks: locksSchema.partial().default({}),
   base: sceneSchema.optional(),
+  collection: z.enum(["all", "elite", "studio"]).default("all"),
 });
 export const batchSchema = z.object({
   products: z.array(generationSchema).min(1).max(30),
@@ -107,15 +108,20 @@ export class StudioService {
   }
   generate(input: unknown) {
     const b = generationSchema.parse(input);
-    return generateVariations(b.brief, b.count, b.seed, b.locks, b.base).map(
-      (spec, i) => ({
-        spec,
-        project: this.save({
-          name: `${b.brief.name} · ${i + 1}`,
-          scene: spec.scene,
-        }),
+    return generateVariations(
+      b.brief,
+      b.count,
+      b.seed,
+      b.locks,
+      b.base,
+      b.collection,
+    ).map((spec, i) => ({
+      spec,
+      project: this.save({
+        name: `${b.brief.name} · ${i + 1}`,
+        scene: spec.scene,
       }),
-    );
+    }));
   }
   evaluate(input: unknown) {
     return {
@@ -198,6 +204,7 @@ export class StudioService {
               p.seed,
               p.locks,
               p.base,
+              p.collection,
             );
             for (const spec of specs) {
               await new Promise<void>((r) => setImmediate(r));

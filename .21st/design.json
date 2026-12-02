@@ -130,6 +130,11 @@
     {
       "date": "2026-12-02",
       "decision": "Workspace profissional mantém as superfícies neutras e controles existentes; árvore de camadas à esquerda e propriedades à direita. Doze direções alteram geometria e hierarquia. O retrato oficial permanece referência; a nova arte Gray Seller apresentando é um PNG com alpha real. Vitrine pequena e alertas técnicos substituem notas comerciais inventadas."
+    },
+    {
+      "date": "2026-12-02",
+      "decision": "Coleção Elite: oito composições 16:9 com foco dominante, até quatro palavras e personagem expressivo; reutiliza controles e galeria existentes.",
+      "source": "Brief de thumbnails fornecido pelo usuário; validação local de 31 previews e exportação 4K."
     }
   ],
   "evidence": [

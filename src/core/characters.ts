@@ -54,6 +54,13 @@ export const CHARACTER_EXPRESSIONS = [
 ];
 export const CHARACTER_ASSETS = [
   {
+    id: "excited",
+    name: "Gray Seller · empolgado",
+    source: "/assets/gray-seller-excited.png",
+    tags: "personagem transparente empolgado surpreso apontando youtube elite",
+    transparent: true,
+  },
+  {
     id: "presenting",
     name: "Gray Seller · apresentando",
     source: "/assets/gray-seller-presenting.png",

@@ -14,7 +14,7 @@ import { DEFAULT_CONFIG } from "./src/data/presets";
 import { sceneToSvg, svgUnsupported } from "./src/core/svg";
 import { createCanvas } from "@napi-rs/canvas";
 import { DIRECTIONS, createCreative } from "./src/creative/engine";
-test("12 direções exportam após redução de formato sem fontes inválidas", async () => {
+test("todas as direções exportam após redução de formato sem fontes inválidas", async () => {
   for (const d of DIRECTIONS) {
     const scene = resizeScene(
       createCreative(

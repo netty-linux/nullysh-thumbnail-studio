@@ -42,6 +42,7 @@ try {
           brief: parseManifest(input.brief ?? input),
           count: Number(option("count") || 6),
           seed: Number(option("seed") || 1),
+          collection: option("collection") || "all",
         })
         .map((r) => ({
           id: r.project.id,

@@ -1,6 +1,6 @@
 # Nullysh Creative Studio 2.0 beta
 
-Estúdio local de thumbnails e criativos comerciais. Edição por camadas, 12 direções visuais, variações determinísticas, Gray Seller transparente, mockups e exportação real. Funciona sem assinatura de IA. O editor anterior continua em **Editor clássico**.
+Estúdio local de thumbnails e criativos comerciais. Edição por camadas, 20 direções visuais, variações determinísticas, Gray Seller transparente, mockups e exportação real. Funciona sem assinatura de IA. O editor anterior continua em **Editor clássico**.
 
 ## Abrir
 
@@ -18,10 +18,10 @@ Abra http://127.0.0.1:3000. Para desenvolvimento, `npm run dev`. A primeira prep
 
 ## Criar
 
-1. Abra **Templates**: 12 novas direções e 11 composições anteriores.
+1. Abra **Templates**: 20 direções e 11 composições anteriores.
 2. **Direção criativa** reúne criação rápida, lote, catálogo A/B e Codex opcional. Informe nome, benefício e conteúdo real; gere 6, 12 ou 24 variações.
 3. Edite uma arte ou salve-a nos favoritos. Selecione objetos na tela ou na árvore, arraste, redimensione, gire, agrupe, alinhe, oculte, bloqueie e reordene. Shift seleciona vários. Ctrl+Z/Y desfaz/refaz, Ctrl+S salva, Ctrl+D duplica. Alt+arraste desloca a visualização ampliada.
-4. **Biblioteca de assets** tem retrato oficial, Gray Seller isolado com alpha e formas vetoriais. Há taxonomia para 30 poses e 20 expressões; existem duas artes, não centenas de combinações prontas.
+4. **Biblioteca de assets** tem retrato oficial, Gray Seller isolado com alpha e formas vetoriais. Há taxonomia para 30 poses e 20 expressões; existem três artes, não centenas de combinações prontas.
 5. Numa imagem, use **Remover fundo automaticamente**. O original permanece intacto. O detector informa categorias quando há confiança; a máscara localiza o assunto mesmo sem categoria. **Enquadrar assunto detectado** aplica crop não destrutivo. O pincel manual remove/restaura áreas.
 6. **Produção · PDF · revisão · exportar** importa a primeira página real de PDF, cria apresentações em dez modelos, mostra a vitrine em 320/160 px e aponta problemas técnicos. Exporte PNG/JPG/WebP em 1×/2×/3×; SVG somente em cenas compatíveis.
 
@@ -50,3 +50,11 @@ npm run desktop:build -- --no-bundle
 ```
 
 O build desktop requer Rust e ferramentas C++ do Windows. O executável sai em `src-tauri/target/release`. Esta é uma beta sem instalador assinado. Cobertura e limites estão no [Relatório 2.0](RELATORIO-2.0.md).
+
+## Coleção Elite YouTube
+
+Oito templates 16:9: Extreme Viral, Cinematic Premium, Minimalist Hero, Curiosity Driven, Anime UGC Premium, Contrast Story, Impossible Scale e Spotlight Reveal. Abra Templates ou escolha a coleção Elite na Direção criativa. Informe até quatro palavras no campo de texto curto. As cenas de 1920 × 1080 exportam em 3840 × 2160 usando 2×.
+
+Os objetos, fundos e poses incluídos são ilustrativos. Substitua-os pelas fotos reais do produto; a comparação aceita duas imagens locais. Textos, imagens e formas continuam editáveis por camadas. São composições determinísticas: não prometem CTR nem simulam provas de resultados.
+
+Na API de geração, use `collection: "elite"`; na CLI, `--collection elite`. O brief aceita `thumbnailText`, `image` e `secondaryImage`.

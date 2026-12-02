@@ -931,3 +931,24 @@
 .cs-root code {
   font-family: "JetBrains Mono Variable", monospace;
 }
+.cs-root .elite-intro {
+  margin: 0 0 24px;
+  padding: 24px 0;
+  border-block: 1px solid var(--border-subtle);
+}
+.cs-root .elite-intro h2 {
+  font:
+    600 28px/1.2 "Space Grotesk Variable",
+    sans-serif;
+  margin: 9px 0;
+}
+.cs-root .elite-intro p {
+  max-width: 760px;
+  color: var(--text-secondary);
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.cs-root .elite-intro small {
+  color: var(--text-muted);
+}

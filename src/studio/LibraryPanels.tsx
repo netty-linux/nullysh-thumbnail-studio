@@ -34,9 +34,11 @@ export function TemplateCard({
         <ArrowUpRight size={15} />
       </strong>
       <span>
-        {config.character === "gray-seller"
-          ? "Com personagem oficial"
-          : "Composição editável"}
+        {config.scene?.style.startsWith("elite-")
+          ? "YouTube 16:9 · 4K em 2×"
+          : config.character === "gray-seller"
+            ? "Com personagem oficial"
+            : "Composição editável"}
       </span>
     </button>
   );

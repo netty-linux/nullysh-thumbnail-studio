@@ -1,5 +1,6 @@
 import { contrast } from "./quality";
 import { fitTypography } from "./typography";
+import { ELITE_DIRECTIONS, isElite, createEliteScene } from "./eliteTemplates";
 import { z } from "zod";
 import { sceneSchema, makeLayer, type Layer, type Scene } from "../core/scene";
 export const briefSchema = z.object({
@@ -13,6 +14,15 @@ export const briefSchema = z.object({
   image: z.string().max(28_000_000).optional(),
   character: z.boolean().default(false),
   brand: z.string().max(80).default("Nullysh"),
+  thumbnailText: z
+    .string()
+    .max(80)
+    .refine(
+      (v) => v.trim().split(/\s+/).filter(Boolean).length <= 4,
+      "Use até quatro palavras no texto da thumbnail.",
+    )
+    .optional(),
+  secondaryImage: z.string().max(28_000_000).optional(),
 });
 export type Brief = z.infer<typeof briefSchema>;
 export const DIRECTIONS = [
@@ -112,6 +122,7 @@ export const DIRECTIONS = [
     accent: "#dba875",
     layout: "cinema",
   },
+  ...ELITE_DIRECTIONS,
 ] as const;
 export type DirectionId = (typeof DIRECTIONS)[number]["id"];
 export const STRATEGIES = [
@@ -218,12 +229,38 @@ export function createCreative(
     style =
       DIRECTIONS.find((d) => d.id === options.direction) ??
       DIRECTIONS[Math.floor(random() * DIRECTIONS.length)],
-    w = options.width ?? 1600,
-    h = options.height ?? 1200;
+    w = options.width ?? (isElite(style.id) ? 1920 : 1600),
+    h = options.height ?? (isElite(style.id) ? 1080 : 1200);
   const palette = options.palette ?? [style.bg, style.fg, style.accent],
     bg = palette[0],
     fg = palette[1],
     accent = palette[2];
+  if (isElite(style.id)) {
+    const elite = createEliteScene(b, style.id, seed, w, h, palette);
+    const character = elite.scene.layers.find(
+      (l) =>
+        b.character && l.type === "image" && l.name.startsWith("Gray Seller"),
+    );
+    const asset = character?.type === "image" ? character.source : null;
+    return creativeSpecSchema.parse({
+      headline: elite.title,
+      subheadline: "",
+      concept: elite.concept,
+      direction: style.id,
+      strategy: options.strategy ?? "curiosity",
+      palette,
+      character: {
+        asset,
+        pose: asset?.includes("excited")
+          ? "Apontando para o assunto"
+          : "Apresentando",
+        expression: asset?.includes("excited") ? "Empolgado" : "Confiante",
+        available: !!asset,
+      },
+      facts: b.included,
+      scene: elite.scene,
+    });
+  }
   const strategy = options.strategy ?? "brand",
     title = headline(b, strategy, seed % 3).slice(0, 160),
     subtitle = b.benefit || b.description.slice(0, 130) || b.category;
@@ -588,25 +625,29 @@ export function generateVariations(
   seed = 1,
   locks: Partial<Locks> = {},
   base?: Scene,
+  collection: "all" | "elite" | "studio" = "all",
 ) {
   const brief = briefSchema.parse(input);
   if (!Number.isInteger(count) || count < 1 || count > 24)
     throw Error("Gere entre 1 e 24 variações por execução.");
   if (locks.style && base && !DIRECTIONS.some((d) => d.id === base.style))
-    throw Error(
-      "Para travar o estilo, escolha primeiro uma das 12 direções do motor.",
-    );
-  const start = Math.abs(seed) % DIRECTIONS.length;
+    throw Error("Para travar o estilo, escolha primeiro uma direção do motor.");
+  const pool = DIRECTIONS.filter(
+    (d) =>
+      collection === "all" ||
+      (collection === "elite" ? isElite(d.id) : !isElite(d.id)),
+  );
+  const start = Math.abs(seed) % pool.length;
   return Array.from({ length: count }, (_, i) => {
     const direction =
       locks.style && base
         ? (base.style as DirectionId)
-        : DIRECTIONS[(start + i) % DIRECTIONS.length].id;
+        : pool[(start + i) % pool.length].id;
     const spec = createCreative(brief, {
       direction,
       seed: seed + i,
-      width: base?.width,
-      height: base?.height,
+      width: collection === "elite" ? 1920 : base?.width,
+      height: collection === "elite" ? 1080 : base?.height,
       strategy: STRATEGIES[i % STRATEGIES.length],
       palette:
         locks.palette && base

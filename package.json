@@ -7,7 +7,7 @@
     "dev": "tsx server.ts",
     "build": "vite build",
     "start": "node --import tsx scripts/start.mjs",
-    "test": "tsx --test studio-foundation.test.ts studio-persistence.test.ts vision-analysis.test.ts scene.test.ts creative-engine.test.ts studio-api.test.ts studio-cli.test.ts director.test.ts",
+    "test": "tsx --test studio-foundation.test.ts studio-persistence.test.ts vision-analysis.test.ts scene.test.ts creative-engine.test.ts studio-api.test.ts studio-cli.test.ts director.test.ts elite-templates.test.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",

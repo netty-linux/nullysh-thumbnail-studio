@@ -15,6 +15,7 @@ import { DEFAULT_CONFIG } from "../data/presets";
 import { StudioDialog } from "../studio/StudioDialog";
 import { BatchStudio } from "./BatchStudio";
 import { ABStudio } from "./ABStudio";
+import { isElite } from "./eliteTemplates";
 async function renderCanvas(scene: Scene, scale: number) {
   const c = document.createElement("canvas");
   await renderThumbnailToCanvas(c, { ...DEFAULT_CONFIG, scene }, { scale });
@@ -41,12 +42,39 @@ export function CreativeLab({
 }) {
   const [mode, setMode] = useState("quick"),
     [useBrand, setUseBrand] = useState(false);
+  const [collection, setCollection] = useState<"all" | "elite" | "studio">(
+      base && isElite(base.style) ? "elite" : "all",
+    ),
+    [caption, setCaption] = useState(""),
+    [photo, setPhoto] = useState<string>(),
+    [secondPhoto, setSecondPhoto] = useState<string>();
+  async function readPhoto(file: File | undefined, second = false) {
+    if (!file) return;
+    if (file.size > 18_000_000) {
+      setError("Escolha uma imagem de até 18 MB.");
+      return;
+    }
+    try {
+      const value = await new Promise<string>((r, j) => {
+        const reader = new FileReader();
+        reader.onload = () => r(String(reader.result));
+        reader.onerror = j;
+        reader.readAsDataURL(file);
+      });
+      second ? setSecondPhoto(value) : setPhoto(value);
+      setError("");
+    } catch {
+      setError("Não foi possível abrir a imagem.");
+    }
+  }
   const [title, setTitle] = useState(name),
     [benefit, setBenefit] = useState(""),
     [included, setIncluded] = useState(""),
-    [character, setCharacter] = useState(false),
+    [character, setCharacter] = useState(
+      !!base?.layers.some((l) => l.name.startsWith("Gray Seller")),
+    ),
     [seed, setSeed] = useState(1),
-    [count, setCount] = useState(6),
+    [count, setCount] = useState(base && isElite(base.style) ? 8 : 6),
     [locks, setLocks] = useState<Partial<Locks>>({}),
     [specs, setSpecs] = useState<CreativeSpec[]>([]),
     [error, setError] = useState(""),
@@ -126,10 +154,71 @@ export function CreativeLab({
       {mode === "ab" && <ABStudio />}
       {mode === "ai" && <DirectorConnection name={title} onApply={onApply} />}
       <p>
-        12 direções com composição própria. Os textos usam somente os dados do
-        briefing. Nenhuma chamada de IA paga.
+        {DIRECTIONS.length} direções com composição própria. A coleção Elite
+        YouTube usa 16:9, texto curto e exportação 4K em 2×. Cenários
+        ilustrativos podem ser substituídos pelas suas imagens.
       </p>
       <div className="lab-fields">
+        <label>
+          Coleção
+          <select
+            aria-label="Coleção de templates"
+            value={collection}
+            onChange={(e) => {
+              const v = e.target.value as typeof collection;
+              setCollection(v);
+              setCount(v === "elite" ? 8 : 6);
+            }}
+          >
+            <option value="elite">Elite YouTube · 8 novos templates</option>
+            <option value="all">Todas as direções</option>
+            <option value="studio">Studio · produtos digitais</option>
+          </select>
+        </label>
+        <label>
+          Texto da thumbnail · até 4 palavras
+          <input
+            aria-label="Texto curto da thumbnail"
+            value={caption}
+            maxLength={80}
+            onChange={(e) => setCaption(e.target.value)}
+            placeholder="Ex.: SUA PRÓXIMA IDEIA"
+          />
+        </label>
+        <label>
+          Imagem principal
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              void readPhoto(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {photo && (
+            <span>
+              Imagem pronta{" "}
+              <button onClick={() => setPhoto(undefined)}>Remover</button>
+            </span>
+          )}
+        </label>
+        <label>
+          Segunda imagem · comparação opcional
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              void readPhoto(e.target.files?.[0], true);
+              e.target.value = "";
+            }}
+          />
+          {secondPhoto && (
+            <span>
+              Segunda imagem pronta{" "}
+              <button onClick={() => setSecondPhoto(undefined)}>Remover</button>
+            </span>
+          )}
+        </label>
         <label>
           Produto
           <input value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -167,7 +256,7 @@ export function CreativeLab({
             value={count}
             onChange={(e) => setCount(Number(e.target.value))}
           >
-            {[6, 12, 24].map((v) => (
+            {(collection === "elite" ? [6, 8] : [6, 12, 24]).map((v) => (
               <option key={v}>{v}</option>
             ))}
           </select>
@@ -224,6 +313,9 @@ export function CreativeLab({
                   benefit,
                   included: included.split("\n").filter(Boolean),
                   character,
+                  thumbnailText: caption || undefined,
+                  image: photo,
+                  secondaryImage: secondPhoto,
                   brand: JSON.parse(
                     localStorage.getItem("nullysh-cs-brand") ||
                       '{"name":"Nullysh"}',
@@ -233,6 +325,7 @@ export function CreativeLab({
                 seed,
                 locks,
                 base,
+                collection,
               ).map((s) => {
                 if (useBrand) {
                   const colors = JSON.parse(

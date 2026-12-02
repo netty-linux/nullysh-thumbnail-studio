@@ -12,6 +12,9 @@ export function parseManifest(value: unknown) {
     included: p.included ?? p.deliverables ?? p.entregaveis ?? [],
     quantity: p.quantity,
     brand: p.brand ?? "Nullysh",
+    thumbnailText: p.thumbnailText ?? p.textoThumbnail,
+    image: p.image,
+    secondaryImage: p.secondaryImage,
   });
 }
 export function parseCsv(text: string) {

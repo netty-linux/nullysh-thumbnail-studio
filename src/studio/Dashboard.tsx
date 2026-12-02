@@ -1,4 +1,5 @@
 import { createCreative, DIRECTIONS } from "../creative/engine";
+import { isElite } from "../creative/eliteTemplates";
 import type { RefObject } from "react";
 import {
   Plus,
@@ -100,7 +101,10 @@ export function Dashboard({
               <button onClick={() => setView("templates")}>
                 <Shapes size={20} />
                 <strong>Escolher um template</strong>
-                <span>23 composições editáveis</span>
+                <span>
+                  {DIRECTIONS.length + CATEGORY_PRESETS.length} composições
+                  editáveis
+                </span>
               </button>
               <button onClick={() => importRef.current?.click()}>
                 <Upload size={20} />
@@ -196,32 +200,50 @@ export function Dashboard({
         </>
       )}
       {view === "templates" && (
+        <section className="elite-intro">
+          <span className="cs-eyebrow">NOVA COLEÇÃO · ELITE YOUTUBE</span>
+          <h2>Uma história em um quadro.</h2>
+          <p>
+            8 novos templates 16:9. Foco dominante, 2–4 palavras e Gray Seller
+            mais expressivo. Abra, substitua as imagens e exporte em 4K com 2×.
+          </p>
+          <small>
+            As imagens de exemplo são ilustrativas. Use cenas e comparações que
+            representem seu conteúdo.
+          </small>
+        </section>
+      )}
+      {view === "templates" && (
         <div className="cs-project-grid">
-          {DIRECTIONS.map((d) => {
-            const config = {
-              ...DEFAULT_CONFIG,
-              scene: createCreative(
-                {
-                  name: "SEU PRÓXIMO PRODUTO",
-                  benefit: "Recursos para criar e evoluir",
-                  character: [
-                    "alien-cyberpunk",
-                    "anime-editorial",
-                    "viral-ugc",
-                  ].includes(d.id),
-                },
-                { direction: d.id, seed: 1 },
-              ).scene,
-            };
-            return (
-              <TemplateCard
-                key={d.id}
-                label={d.name}
-                config={config}
-                onClick={() => void create(d.name, config)}
-              />
-            );
-          })}
+          {[...DIRECTIONS]
+            .sort((a, b) => Number(isElite(b.id)) - Number(isElite(a.id)))
+            .map((d) => {
+              const config = {
+                ...DEFAULT_CONFIG,
+                scene: createCreative(
+                  {
+                    name: "SEU PRÓXIMO PRODUTO",
+                    benefit: "Recursos para criar e evoluir",
+                    character:
+                      (isElite(d.id) && d.id !== "elite-focus") ||
+                      [
+                        "alien-cyberpunk",
+                        "anime-editorial",
+                        "viral-ugc",
+                      ].includes(d.id),
+                  },
+                  { direction: d.id, seed: 1 },
+                ).scene,
+              };
+              return (
+                <TemplateCard
+                  key={d.id}
+                  label={d.name}
+                  config={config}
+                  onClick={() => void create(d.name, config)}
+                />
+              );
+            })}
           {CATEGORY_PRESETS.map((p) => (
             <TemplateCard
               key={p.id}

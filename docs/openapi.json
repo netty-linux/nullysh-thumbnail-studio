@@ -1467,6 +1467,14 @@
                     "default": "Nullysh",
                     "type": "string",
                     "maxLength": 80
+                  },
+                  "thumbnailText": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "secondaryImage": {
+                    "type": "string",
+                    "maxLength": 28000000
                   }
                 },
                 "required": [
@@ -4379,6 +4387,14 @@
                     "default": "Nullysh",
                     "type": "string",
                     "maxLength": 80
+                  },
+                  "thumbnailText": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "secondaryImage": {
+                    "type": "string",
+                    "maxLength": 28000000
                   }
                 },
                 "required": [
@@ -4482,6 +4498,14 @@
                 "default": "Nullysh",
                 "type": "string",
                 "maxLength": 80
+              },
+              "thumbnailText": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "secondaryImage": {
+                "type": "string",
+                "maxLength": 28000000
               }
             },
             "required": [
@@ -5753,13 +5777,23 @@
               "fonts"
             ],
             "additionalProperties": false
+          },
+          "collection": {
+            "default": "all",
+            "type": "string",
+            "enum": [
+              "all",
+              "elite",
+              "studio"
+            ]
           }
         },
         "required": [
           "brief",
           "count",
           "seed",
-          "locks"
+          "locks",
+          "collection"
         ],
         "additionalProperties": false
       },
@@ -5828,6 +5862,14 @@
                       "default": "Nullysh",
                       "type": "string",
                       "maxLength": 80
+                    },
+                    "thumbnailText": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "secondaryImage": {
+                      "type": "string",
+                      "maxLength": 28000000
                     }
                   },
                   "required": [
@@ -7099,13 +7141,23 @@
                     "fonts"
                   ],
                   "additionalProperties": false
+                },
+                "collection": {
+                  "default": "all",
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "elite",
+                    "studio"
+                  ]
                 }
               },
               "required": [
                 "brief",
                 "count",
                 "seed",
-                "locks"
+                "locks",
+                "collection"
               ],
               "additionalProperties": false
             }
